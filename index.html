@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>AI그림책 프롬프트 생성기 V8.11 · 오디오 플립북</title>
+<title>AI그림책 프롬프트 생성기 V8.12 · 오디오 플립북</title>
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2NCA2NCI+PHJlY3QgeD0iMiIgeT0iMiIgd2lkdGg9IjYwIiBoZWlnaHQ9IjYwIiByeD0iMTQiIGZpbGw9IiMwRTdDNzQiLz48IS0tIO2OvOy5nCDssYUgLS0+PHBhdGggZD0iTTEyIDIwIFEyMiAxNiAzMiAyMiBMMzIgNTAgUTIyIDQ0IDEyIDQ4IFoiIGZpbGw9IiNGQkY2RUMiLz48cGF0aCBkPSJNNTIgMjAgUTQyIDE2IDMyIDIyIEwzMiA1MCBRNDIgNDQgNTIgNDggWiIgZmlsbD0iI0ZERUJEQyIvPjxwYXRoIGQ9Ik0zMiAyMiBMMzIgNTAiIHN0cm9rZT0iIzBBNUQ1NyIgc3Ryb2tlLXdpZHRoPSIyIi8+PCEtLSDquIDspIQgLS0+PHBhdGggZD0iTTE3IDI4IEwyNyAyNiBNMTcgMzQgTDI3IDMyIE0xNyA0MCBMMjcgMzgiIHN0cm9rZT0iIzBBNUQ1NyIgc3Ryb2tlLXdpZHRoPSIyIiBzdHJva2UtbGluZWNhcD0icm91bmQiIG9wYWNpdHk9Ii42Ii8+PCEtLSDrp4jrspUg67OEIC0tPjxwYXRoIGQ9Ik00MiAyNiBsMi4yIDQuNCA0LjguNy0zLjUgMy40LjggNC44LTQuMy0yLjMtNC4zIDIuMy44LTQuOC0zLjUtMy40IDQuOC0uN3oiIGZpbGw9IiNFODYzMEEiLz48Y2lyY2xlIGN4PSI0OCIgY3k9IjE0IiByPSIyLjIiIGZpbGw9IiNFODYzMEEiLz48Y2lyY2xlIGN4PSIxNCIgY3k9IjE0IiByPSIxLjYiIGZpbGw9IiNGREVCREMiLz48L3N2Zz4=">
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;900&display=swap" rel="stylesheet">
 <style>
@@ -282,6 +282,24 @@
   }
   .ccard .cedit.nameedit .ckline{display:flex;align-items:flex-start;gap:6px;font-size:0.82rem;margin-top:8px;cursor:pointer;line-height:1.5;}
   .ccard .cedit.nameedit .ckline input{margin-top:3px;flex:none;}
+  /* 이름 바로 옆의 [이름 수정] (V8.12) */
+  .ccard .namebtn{
+    border:1px solid #8A857A;border-radius:6px;background:#fff;color:var(--ink);
+    font-family:inherit;font-size:0.72rem;font-weight:700;padding:2px 9px;cursor:pointer;white-space:nowrap;
+  }
+  .ccard .namebtn:hover{background:#F3EFE6;}
+  .ccard.editing .namebtn{display:none;}
+  /* 원본 표에서 이름을 직접 고쳤을 때 "다른 곳도 바꿀까요?" (V8.12) — 화면 아래에 떠 있는다 */
+  .renameask{
+    position:fixed;left:50%;bottom:18px;transform:translateX(-50%);z-index:60;
+    width:min(560px, calc(100vw - 24px));box-sizing:border-box;
+    background:#fff;border:2px solid var(--teal);border-radius:12px;padding:14px 16px;
+    box-shadow:0 10px 30px rgba(43,42,38,.3);
+  }
+  .renameask[hidden]{display:none;}
+  .renameask p{font-size:0.9rem;line-height:1.6;margin-bottom:10px;word-break:keep-all;overflow-wrap:anywhere;}
+  .renameask p b{color:var(--teal-dark);}
+  .renameask .btnrow{justify-content:flex-end;margin:0;}
   /* 4단계: 에셋 표에 아직 없는 이름을 채우는 줄 (V8.11) */
   .missbar{
     display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap;
@@ -430,7 +448,7 @@
   <header class="app-head">
     <div class="headtop">
       <div class="headtitle">
-        <h1>AI그림책 프롬프트 생성기 <span style="font-size:0.9rem;color:var(--orange);">V8.11 · 오디오 플립북</span></h1>
+        <h1>AI그림책 프롬프트 생성기 <span style="font-size:0.9rem;color:var(--orange);">V8.12 · 오디오 플립북</span></h1>
       </div>
       <div class="credit">
         made by <b>이경하</b>
@@ -571,7 +589,7 @@
       <span class="chip char">캐릭터</span><span class="chip scene">장면</span><span class="chip prop">도구</span>
     </div>
     <div class="cards" id="cards2"></div>
-    <div class="resulthint">카드의 [이름 수정]으로 캐릭터·장면·도구의 이름을 바꿀 수 있습니다(원고와 장면 프롬프트에 적힌 이름도 함께 바꿀 수 있어요). 아래 원본 표를 직접 고치면 카드도 함께 바뀌고, 다음 단계에도 고친 내용이 사용됩니다. (열 순서: 종류 | 에셋 이름 | 설명 | 참조 이미지 프롬프트)</div>
+    <div class="resulthint">카드의 이름 옆 [이름 수정]으로 캐릭터·장면·도구의 이름을 바꾸면 원고와 장면 프롬프트에 적힌 이름도 함께 바뀝니다. 아래 원본 표에서 이름을 직접 고쳐도 됩니다 — 고친 뒤 표 밖을 누르면 다른 곳에 남은 옛 이름도 바꿀지 물어봅니다. 원본 표를 고치면 카드도 함께 바뀌고, 다음 단계에도 고친 내용이 사용됩니다. (열 순서: 종류 | 에셋 이름 | 설명 | 참조 이미지 프롬프트)</div>
     <textarea class="result" id="s2result" placeholder="[에셋 생성] 버튼을 누르면 여기에 결과 표가 채워집니다."></textarea>
     <div class="nav">
       <button class="btn ghost" data-go="2" type="button">이전 단계</button>
@@ -734,6 +752,14 @@
   <footer>모든 입력과 결과, 올린 그림과 음성은 이 컴퓨터의 브라우저에 자동 저장되어, 새로고침해도 유지됩니다. 그림과 음성은 서버로 보내지 않습니다.</footer>
 </div>
 
+<div class="renameask" id="renameAsk" role="alertdialog" aria-labelledby="renameAskMsg" hidden>
+  <p id="renameAskMsg"></p>
+  <div class="btnrow">
+    <button class="btn primary small" id="renameAskYes" type="button">모두 바꾸기</button>
+    <button class="btn ghost small" id="renameAskNo" type="button">그대로 두기</button>
+  </div>
+</div>
+
 <dialog class="leavedlg" id="leaveDlg" aria-labelledby="leaveDlgTitle">
   <h2 id="leaveDlgTitle"></h2>
   <p id="leaveDlgMsg"></p>
@@ -754,7 +780,7 @@
 /* ---------- 상태 저장 ---------- */
 var LS_KEY = "storybookAssetPromptApp_v1";          /* V7부터 별도 저장 공간 (예전 앱과 섞이지 않게) */
 var LS_API_KEY = "storybookPromptApp_apiKey";        /* API 키는 예전 앱과 공유 (사용자 동의 시에만 저장) */
-var APP_VERSION = "V8.11 오디오 플립북 · Claude 수정 2026.12.11";
+var APP_VERSION = "V8.12 오디오 플립북 · Claude 수정 2026.12.11";
 var LAST_STEP = 7;
 /* 단계 번호 → 패널·결과칸. V8.1에서 2단계(원고)·3단계(에셋) 순서를 바꿨지만,
    입력칸 id(s2*=에셋, s3*=원고)는 저장 파일 호환을 위해 그대로 둔다 */
@@ -1348,6 +1374,10 @@ function makeAssetCard(a, note){
   var n = document.createElement("div"); n.className = "cname";
   n.appendChild(makeBadge(a.type));
   n.appendChild(document.createTextNode(a.name));
+  var nb = document.createElement("button"); nb.type = "button"; nb.className = "namebtn"; nb.textContent = "이름 수정";
+  nb.title = "이 " + TYPE_LABEL[a.type] + "의 이름을 바꿉니다. 원고·장면 프롬프트에 적힌 이름도 함께 바꿀 수 있습니다.";
+  nb.addEventListener("click", function(){ openNameEdit(card, n, a); });
+  n.appendChild(nb);
   var p = document.createElement("div"); p.className = "cprompt"; p.textContent = a.prompt;
   card.appendChild(n);
   var role = [a.desc, note].filter(Boolean).join(" · ");
@@ -1360,7 +1390,6 @@ function makeAssetCard(a, note){
   }
   card.appendChild(makeCopyBtn(function(){ return assetCopyText(a); }));
   card.setAttribute("data-asset", a.name);
-  card.appendChild(makeEditBtn("이름 수정", function(){ openNameEdit(card, n, a); }));
   return card;
 }
 /* ---- 에셋 이름 고치기 (V8.11) ----
@@ -1369,21 +1398,31 @@ function makeAssetCard(a, note){
    ③ (고르면) 줄거리·원고·에셋 설명·장면 프롬프트 글 속에 적힌 옛 이름 */
 var NAME_FIELDS = ["s1result", "s3result", "s2result", "s4result"];
 function countIn(text, word){ return word ? String(text).split(word).length - 1 : 0; }
+/* 글 속의 이름은 낱말 첫머리에 온 것만 찾는다(앞 글자가 한글·영문·숫자가 아닐 때) (V8.12).
+   "토리"를 바꿀 때 "도토리"의 "토리"까지 바뀌지 않게 하려는 것. 이름 뒤에는 조사가 붙으므로(토리는, 토리의) 뒤쪽은 보지 않는다 */
+function nameRe(name){ return new RegExp("(^|[^가-힣A-Za-z0-9])" + escapeRe(name), "g"); }
+function replaceName(text, old, nu){ return String(text).replace(nameRe(old), function(m, pre){ return pre + nu; }); }
+function countName(text, name){ var m = name ? String(text).match(nameRe(name)) : null; return m ? m.length : 0; }
 function tableLine(parsed){ return parsed.tab ? parsed.cells.join("\t") : "| " + parsed.cells.join(" | ") + " |"; }
-function renameAsset(a, newName, alsoText){
-  var old = a.name, PH = "\uE000", PH2 = "\uE001";
+/* 이름을 바꾼 뒤의 네 결과칸 글을 만들어 돌려준다(아직 화면에 쓰지는 않음). 못 바꾸면 null.
+   a = 에셋, old → newName. cellDone = 이름 칸은 이미 새 이름이다(원본 표에서 직접 고친 경우 — V8.12),
+   all = '사용 에셋'의 이름을 풀이할 에셋 목록(원본 표에서 직접 고친 경우에는 고치기 전 목록을 넘긴다) */
+function renamePlan(a, old, newName, alsoText, cellDone, all){
+  var PH = "", PH2 = "";
   var val = {};
   NAME_FIELDS.forEach(function(id){ val[id] = document.getElementById(id).value; });
   var parts = s4Parts();
-  var all = assetList().concat(parts.extra);
+  all = all || assetList().concat(parts.extra);
   /* ① 이름 칸 */
-  var lines = val[a.src].split(/\r?\n/);
-  var parsed = (a.line >= 0 && a.line < lines.length) ? splitTableLine(lines[a.line]) : null;
-  if(!parsed || parsed.cells.length <= a.nameCol) return false;
-  if(stripMd(parsed.cells[a.nameCol]).replace(/^\(?\s*신규\s*\)?\s*/, "").trim() !== old) return false;
-  parsed.cells[a.nameCol] = PH;
-  lines[a.line] = tableLine(parsed);
-  val[a.src] = lines.join("\n");
+  if(!cellDone){
+    var lines = val[a.src].split(/\r?\n/);
+    var parsed = (a.line >= 0 && a.line < lines.length) ? splitTableLine(lines[a.line]) : null;
+    if(!parsed || parsed.cells.length <= a.nameCol) return null;
+    if(stripMd(parsed.cells[a.nameCol]).replace(/^\(?\s*신규\s*\)?\s*/, "").trim() !== old) return null;
+    parsed.cells[a.nameCol] = PH;
+    lines[a.line] = tableLine(parsed);
+    val[a.src] = lines.join("\n");
+  }
   /* ② 4단계 '사용 에셋' 칸 */
   var l4 = val.s4result.split(/\r?\n/);
   parts.pages.forEach(function(cells){
@@ -1403,34 +1442,117 @@ function renameAsset(a, newName, alsoText){
     NAME_FIELDS.forEach(function(id){
       var v = val[id];
       if(guard) v = v.split(newName).join(PH2);
-      v = v.split(old).join(newName);
+      v = replaceName(v, old, newName);
       if(guard) v = v.split(PH2).join(newName);
       val[id] = v;
     });
   }
+  NAME_FIELDS.forEach(function(id){ val[id] = val[id].split(PH).join(newName); });
+  return val;
+}
+/* renamePlan 이 만든 글을 결과칸에 쓴다. 결과칸을 직접 고쳤을 때와 같은 길로: 자동 보관 + 카드 다시 그리기. 바뀐 칸 수를 돌려준다 */
+function applyRename(val){
   var changed = [];
   NAME_FIELDS.forEach(function(id){
-    var el = document.getElementById(id), v = val[id].split(PH).join(newName);
-    if(v !== el.value){ el.value = v; changed.push(el); }
+    var el = document.getElementById(id);
+    if(val[id] !== el.value){ el.value = val[id]; changed.push(el); }
   });
-  /* 결과칸을 직접 고쳤을 때와 같은 길로: 자동 보관 + 카드 다시 그리기 */
   changed.forEach(function(el){ el.dispatchEvent(new Event("input", { bubbles: true })); });
+  return changed.length;
+}
+function renameAsset(a, newName, alsoText){
+  var val = renamePlan(a, a.name, newName, alsoText, false, null);
+  if(!val) return false;
+  applyRename(val);
   return true;
 }
+function flashAssetCards(name){
+  document.querySelectorAll(".ccard[data-asset]").forEach(function(c){
+    if(c.getAttribute("data-asset") !== name) return;
+    c.classList.add("justsaved"); setTimeout(function(){ c.classList.remove("justsaved"); }, 1600);
+  });
+}
+/* ---- 원본 표에서 이름을 직접 고쳤을 때 (V8.12) ----
+   3단계 원본 표(또는 4단계 표의 추가 에셋)에서 이름 칸만 고치면 그 칸만 바뀌고, 원고·장면 프롬프트·다른 에셋 이름 속의 옛 이름은 그대로 남는다.
+   그래서 표에 들어갈 때 에셋 목록을 적어 두었다가, 표 밖을 누르는 순간(change) 같은 줄·같은 종류인데 이름만 달라진 에셋을 찾아
+   "다른 곳도 바꿀까요?"를 화면 아래에 띄운다. 줄을 넣거나 지워 밀린 것을 이름 바꾸기로 잘못 보지 않게, 옛 이름이 사라지고 새 이름이 처음 생긴 경우만 본다 */
+var nameSnap = null, renameQueue = [], renameNow = null;
+function allAssets(){ return assetList().concat(s4Parts().extra); }
+function leftoverCount(old, newName){   /* 네 결과칸에 남은 옛 이름 수 (새 이름 속에 든 것은 빼고) */
+  return NAME_FIELDS.reduce(function(sum, id){
+    var v = document.getElementById(id).value;
+    if(newName.indexOf(old) !== -1) v = v.split(newName).join("");
+    return sum + countName(v, old);
+  }, 0);
+}
+function showRenameAsk(){
+  var bar = document.getElementById("renameAsk");
+  while(renameQueue.length){
+    var r = renameQueue.shift();
+    var cur = findAsset(allAssets(), r.name);          /* 그 사이에 또 고쳤으면 건너뛴다 */
+    if(!cur) continue;
+    var val = renamePlan(cur, r.old, r.name, true, true, r.before);
+    if(!val || !NAME_FIELDS.some(function(id){ return val[id] !== document.getElementById(id).value; })) continue;
+    renameNow = r;
+    var msg = document.getElementById("renameAskMsg");
+    msg.textContent = "";
+    var b1 = document.createElement("b"); b1.textContent = "「" + r.old + "」 → 「" + r.name + "」";
+    msg.appendChild(document.createTextNode(TYPE_LABEL[cur.type] + " 이름을 바꾸셨네요: "));
+    msg.appendChild(b1);
+    var left = leftoverCount(r.old, r.name);
+    msg.appendChild(document.createElement("br"));
+    msg.appendChild(document.createTextNode("줄거리·원고·에셋 표·장면 프롬프트에 남아 있는 「" + r.old + "」" +
+      (left ? " " + left + "곳" : "") + "도 모두 새 이름으로 바꿀까요?"));
+    bar.hidden = false;
+    return;
+  }
+  renameNow = null;
+  bar.hidden = true;
+}
+["s2result", "s4result"].forEach(function(id){
+  var el = document.getElementById(id);
+  el.addEventListener("focus", function(){ nameSnap = allAssets(); });
+  el.addEventListener("beforeinput", function(){ if(!nameSnap) nameSnap = allAssets(); });   /* 들어올 때를 놓친 경우: 첫 글자를 고치기 직전에 적어 둔다 */
+  el.addEventListener("blur", function(){ nameSnap = null; });                                 /* change 다음에 온다 */
+  el.addEventListener("change", function(){
+    if(!nameSnap) return;
+    var before = nameSnap, after = allAssets();
+    nameSnap = after;
+    after.forEach(function(n){
+      var o = before.filter(function(b){ return b.src === n.src && b.line === n.line; })[0];
+      if(!o || o.type !== n.type || o.name === n.name) return;
+      if(findAsset(after, o.name) || findAsset(before, n.name)) return;
+      renameQueue = renameQueue.filter(function(q){ return q.name !== o.name; });   /* 같은 에셋을 이어서 또 고친 경우 */
+      renameQueue.push({ old: o.name, name: n.name, before: before });
+    });
+    if(!renameNow) showRenameAsk();
+  });
+});
+document.getElementById("renameAskYes").addEventListener("click", function(){
+  var r = renameNow;
+  renameNow = null;
+  if(r){
+    var cur = findAsset(allAssets(), r.name);
+    var val = cur ? renamePlan(cur, r.old, r.name, true, true, r.before) : null;
+    if(val){ applyRename(val); flashAssetCards(r.name); }
+  }
+  showRenameAsk();
+});
+document.getElementById("renameAskNo").addEventListener("click", function(){ renameNow = null; showRenameAsk(); });
 function openNameEdit(card, nameEl, a){
   if(card.classList.contains("editing")) return;
   card.classList.add("editing");
   var box = document.createElement("div"); box.className = "cedit nameedit";
   var inp = document.createElement("input"); inp.type = "text"; inp.value = a.name; inp.maxLength = 40;
   inp.setAttribute("aria-label", TYPE_LABEL[a.type] + " 이름 수정");
-  var total = NAME_FIELDS.reduce(function(s, id){ return s + countIn(document.getElementById(id).value, a.name); }, 0);
+  var total = NAME_FIELDS.reduce(function(s, id){ return s + countName(document.getElementById(id).value, a.name); }, 0);
   var ckl = document.createElement("label"); ckl.className = "ckline";
   var ck = document.createElement("input"); ck.type = "checkbox"; ck.checked = a.name.length >= 2;
   ckl.appendChild(ck);
   ckl.appendChild(document.createTextNode("줄거리·원고·에셋 설명·장면 프롬프트에 적힌 「" + a.name + "」도 모두 새 이름으로 바꾸기 (지금 " + total + "곳)"));
   var hint = document.createElement("div"); hint.className = "cedithint";
   hint.textContent = (a.name.length < 2 ? "이름이 한 글자라 다른 낱말 속 글자까지 바뀔 수 있어 꺼 두었습니다. " : "") +
-    "4단계 '사용 에셋'의 이름은 늘 함께 바뀝니다. 이미 만든 그림·음성 파일은 바뀌지 않습니다. (Enter 저장 · Esc 취소)";
+    "낱말 첫머리에 온 이름만 바꿉니다(예: '토리'를 바꿔도 '도토리'는 그대로). 4단계 '사용 에셋'의 이름은 늘 함께 바뀝니다. 이미 만든 그림·음성 파일은 바뀌지 않습니다. (Enter 저장 · Esc 취소)";
   var msg = document.createElement("div"); msg.className = "ceditmsg"; msg.setAttribute("role", "alert");
   var row = document.createElement("div"); row.className = "ceditrow";
   var ok = document.createElement("button"); ok.type = "button"; ok.className = "copybtn save"; ok.textContent = "이름 저장";
@@ -1452,10 +1574,7 @@ function openNameEdit(card, nameEl, a){
       msg.textContent = "원본 표에서 이 에셋을 찾지 못해 바꾸지 못했습니다. 아래 원본 표에서 직접 고쳐 주세요.";
       return;
     }
-    document.querySelectorAll(".ccard[data-asset]").forEach(function(c){
-      if(c.getAttribute("data-asset") !== v) return;
-      c.classList.add("justsaved"); setTimeout(function(){ c.classList.remove("justsaved"); }, 1600);
-    });
+    flashAssetCards(v);
   }
   ok.addEventListener("click", save);
   no.addEventListener("click", close);
