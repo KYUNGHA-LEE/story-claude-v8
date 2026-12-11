@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>AI그림책 프롬프트 생성기 V8.13 · 오디오 플립북</title>
+<title>AI그림책 프롬프트 생성기 V8.14 · 오디오 플립북</title>
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2NCA2NCI+PHJlY3QgeD0iMiIgeT0iMiIgd2lkdGg9IjYwIiBoZWlnaHQ9IjYwIiByeD0iMTQiIGZpbGw9IiMwRTdDNzQiLz48IS0tIO2OvOy5nCDssYUgLS0+PHBhdGggZD0iTTEyIDIwIFEyMiAxNiAzMiAyMiBMMzIgNTAgUTIyIDQ0IDEyIDQ4IFoiIGZpbGw9IiNGQkY2RUMiLz48cGF0aCBkPSJNNTIgMjAgUTQyIDE2IDMyIDIyIEwzMiA1MCBRNDIgNDQgNTIgNDggWiIgZmlsbD0iI0ZERUJEQyIvPjxwYXRoIGQ9Ik0zMiAyMiBMMzIgNTAiIHN0cm9rZT0iIzBBNUQ1NyIgc3Ryb2tlLXdpZHRoPSIyIi8+PCEtLSDquIDspIQgLS0+PHBhdGggZD0iTTE3IDI4IEwyNyAyNiBNMTcgMzQgTDI3IDMyIE0xNyA0MCBMMjcgMzgiIHN0cm9rZT0iIzBBNUQ1NyIgc3Ryb2tlLXdpZHRoPSIyIiBzdHJva2UtbGluZWNhcD0icm91bmQiIG9wYWNpdHk9Ii42Ii8+PCEtLSDrp4jrspUg67OEIC0tPjxwYXRoIGQ9Ik00MiAyNiBsMi4yIDQuNCA0LjguNy0zLjUgMy40LjggNC44LTQuMy0yLjMtNC4zIDIuMy44LTQuOC0zLjUtMy40IDQuOC0uN3oiIGZpbGw9IiNFODYzMEEiLz48Y2lyY2xlIGN4PSI0OCIgY3k9IjE0IiByPSIyLjIiIGZpbGw9IiNFODYzMEEiLz48Y2lyY2xlIGN4PSIxNCIgY3k9IjE0IiByPSIxLjYiIGZpbGw9IiNGREVCREMiLz48L3N2Zz4=">
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;900&display=swap" rel="stylesheet">
 <style>
@@ -347,6 +347,10 @@
     background:var(--card);padding:18px 22px;text-align:center;
   }
   .savebar p{font-size:0.85rem;color:var(--muted);margin-bottom:10px;}
+  /* 단계 탭 위에 놓인 저장 줄 (V8.14) */
+  .savebar.top{margin-top:0;margin-bottom:18px;border-color:var(--teal);padding:14px 20px;}
+  .savebar.top .btnrow{margin-top:0;}
+  .savebar.top p{font-size:0.78rem;line-height:1.6;margin:10px 0 0;word-break:keep-all;overflow-wrap:anywhere;}
   .jsonnote{font-size:0.82rem;font-weight:700;color:var(--teal-dark);margin-top:10px;word-break:keep-all;overflow-wrap:anywhere;}
   .jsonnote:empty{display:none;}
 
@@ -450,7 +454,7 @@
   <header class="app-head">
     <div class="headtop">
       <div class="headtitle">
-        <h1>AI그림책 프롬프트 생성기 <span style="font-size:0.9rem;color:var(--orange);">V8.13 · 오디오 플립북</span></h1>
+        <h1>AI그림책 프롬프트 생성기 <span style="font-size:0.9rem;color:var(--orange);">V8.14 · 오디오 플립북</span></h1>
       </div>
       <div class="credit">
         made by <b>이경하</b>
@@ -483,6 +487,20 @@
       <div class="keyhint">키가 없다면 오른쪽 <b>API 키 발급</b> 버튼을 눌러 Google AI Studio에서 무료로 발급할 수 있습니다. [키 저장]을 누르면 이 브라우저에 저장할지 물어보며, 저장하지 않으면 이 화면을 닫을 때 키가 사라집니다.</div>
     </div>
   </header>
+
+  <!-- 저장·불러오기·전체 초기화 (V8.14: 맨 아래에 있어 잘 안 보인다고 해서 단계 탭 위로 올림. 버튼이 먼저, 설명은 그 아래 작은 글씨) -->
+  <div class="savebar top">
+    <div class="btnrow" style="justify-content:center;">
+      <button class="btn primary" id="btnJsonSave" type="button">작업 내용 JSON으로 저장</button>
+      <button class="btn ghost" id="btnJsonLoad" type="button">JSON 파일 불러오기</button>
+      <input type="file" id="jsonFile" accept=".json,application/json" hidden>
+      <button class="btn ghost danger" id="btnReset" type="button" title="1~4단계 입력·결과와 5·6단계에 올린 그림·음성을 모두 지우고 처음 상태로 돌립니다 (API 키는 유지)">전체 초기화</button>
+    </div>
+    <div class="jsonnote" id="jsonNote" role="status"></div>
+    <div class="error" id="errJson"></div>
+    <p>1~4단계의 입력과 결과, 5단계에서 올린 그림(표지 그림 포함), 6단계에서 올린 음성을 JSON 파일로 저장해 두면, 다른 컴퓨터나 브라우저에서 불러와 이어서 작업할 수 있습니다. (API 키는 저장되지 않습니다)<br>
+    그림은 파일이 너무 커지지 않도록 JPG로 줄여서 담습니다(긴 변 최대 1600px). 컴퓨터에 있는 원본 그림 파일은 따로 보관해 두세요.</p>
+  </div>
 
   <div class="steps" id="stepNav">
     <button data-step="1" type="button"><span class="num">1</span>줄거리</button>
@@ -738,19 +756,6 @@
     </div>
   </section>
 
-  <div class="savebar" style="border-color:var(--teal);">
-    <p>1~4단계의 입력과 결과, 5단계에서 올린 그림(표지 그림 포함), 6단계에서 올린 음성을 JSON 파일로 저장해 두면, 다른 컴퓨터나 브라우저에서 불러와 이어서 작업할 수 있습니다. (API 키는 저장되지 않습니다)<br>
-    그림은 파일이 너무 커지지 않도록 JPG로 줄여서 담습니다(긴 변 최대 1600px). 컴퓨터에 있는 원본 그림 파일은 따로 보관해 두세요.</p>
-    <div class="btnrow" style="justify-content:center;">
-      <button class="btn primary" id="btnJsonSave" type="button">작업 내용 JSON으로 저장</button>
-      <button class="btn ghost" id="btnJsonLoad" type="button">JSON 파일 불러오기</button>
-      <input type="file" id="jsonFile" accept=".json,application/json" hidden>
-      <button class="btn ghost danger" id="btnReset" type="button" title="1~4단계 입력·결과와 5·6단계에 올린 그림·음성을 모두 지우고 처음 상태로 돌립니다 (API 키는 유지)">전체 초기화</button>
-    </div>
-    <div class="jsonnote" id="jsonNote" role="status"></div>
-    <div class="error" id="errJson"></div>
-  </div>
-
   <footer>모든 입력과 결과, 올린 그림과 음성은 이 컴퓨터의 브라우저에 자동 저장되어, 새로고침해도 유지됩니다. 그림과 음성은 서버로 보내지 않습니다.</footer>
 </div>
 
@@ -782,7 +787,7 @@
 /* ---------- 상태 저장 ---------- */
 var LS_KEY = "storybookAssetPromptApp_v1";          /* V7부터 별도 저장 공간 (예전 앱과 섞이지 않게) */
 var LS_API_KEY = "storybookPromptApp_apiKey";        /* API 키는 예전 앱과 공유 (사용자 동의 시에만 저장) */
-var APP_VERSION = "V8.13 오디오 플립북 · Claude 수정 2026.12.11";
+var APP_VERSION = "V8.14 오디오 플립북 · Claude 수정 2026.12.11";
 var LAST_STEP = 7;
 /* 단계 번호 → 패널·결과칸. V8.1에서 2단계(원고)·3단계(에셋) 순서를 바꿨지만,
    입력칸 id(s2*=에셋, s3*=원고)는 저장 파일 호환을 위해 그대로 둔다 */
