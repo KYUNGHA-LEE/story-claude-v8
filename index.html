@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>동화책 프롬프트 생성기 V8.10 · 오디오 플립북</title>
+<title>AI그림책 프롬프트 생성기 V8.11 · 오디오 플립북</title>
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2NCA2NCI+PHJlY3QgeD0iMiIgeT0iMiIgd2lkdGg9IjYwIiBoZWlnaHQ9IjYwIiByeD0iMTQiIGZpbGw9IiMwRTdDNzQiLz48IS0tIO2OvOy5nCDssYUgLS0+PHBhdGggZD0iTTEyIDIwIFEyMiAxNiAzMiAyMiBMMzIgNTAgUTIyIDQ0IDEyIDQ4IFoiIGZpbGw9IiNGQkY2RUMiLz48cGF0aCBkPSJNNTIgMjAgUTQyIDE2IDMyIDIyIEwzMiA1MCBRNDIgNDQgNTIgNDggWiIgZmlsbD0iI0ZERUJEQyIvPjxwYXRoIGQ9Ik0zMiAyMiBMMzIgNTAiIHN0cm9rZT0iIzBBNUQ1NyIgc3Ryb2tlLXdpZHRoPSIyIi8+PCEtLSDquIDspIQgLS0+PHBhdGggZD0iTTE3IDI4IEwyNyAyNiBNMTcgMzQgTDI3IDMyIE0xNyA0MCBMMjcgMzgiIHN0cm9rZT0iIzBBNUQ1NyIgc3Ryb2tlLXdpZHRoPSIyIiBzdHJva2UtbGluZWNhcD0icm91bmQiIG9wYWNpdHk9Ii42Ii8+PCEtLSDrp4jrspUg67OEIC0tPjxwYXRoIGQ9Ik00MiAyNiBsMi4yIDQuNCA0LjguNy0zLjUgMy40LjggNC44LTQuMy0yLjMtNC4zIDIuMy44LTQuOC0zLjUtMy40IDQuOC0uN3oiIGZpbGw9IiNFODYzMEEiLz48Y2lyY2xlIGN4PSI0OCIgY3k9IjE0IiByPSIyLjIiIGZpbGw9IiNFODYzMEEiLz48Y2lyY2xlIGN4PSIxNCIgY3k9IjE0IiByPSIxLjYiIGZpbGw9IiNGREVCREMiLz48L3N2Zz4=">
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;900&display=swap" rel="stylesheet">
 <style>
@@ -219,7 +219,7 @@
   .chip.char{background:var(--teal-soft);border-color:var(--teal);color:var(--teal-dark);}
   .chip.scene{background:var(--orange-soft);border-color:var(--orange);color:var(--orange-dark);}
   .chip.prop{background:var(--violet-soft);border-color:var(--violet);color:var(--violet-dark);}
-  .chip.missing{background:#FBEDEE;border-color:var(--danger);color:var(--danger);border-style:dashed;}
+  .chip.pending{border-style:dashed;background:#fff;cursor:pointer;}   /* 에셋 표에 아직 없는 이름 (V8.11) — [빠진 에셋 만들기]로 채운다 */
   .chip.extra{border-style:dashed;}      /* 4단계에서 새로 만든 추가 에셋 (V8.6) */
   .chip.clickable{cursor:pointer;}
   .chip.clickable:hover{filter:brightness(0.96);}
@@ -273,6 +273,25 @@
   .ccard .cedit .copybtn.save{background:var(--teal);color:#fff;}
   .ccard .cedit .copybtn.save:hover{filter:brightness(0.95);background:var(--teal);}
   .ccard.justsaved{box-shadow:0 0 0 3px var(--teal-soft), 0 0 0 5px var(--teal);}
+  /* 에셋 이름 고치기 (V8.11) */
+  .ccard .cedit.nameedit{border-top:none;padding-top:8px;margin-bottom:8px;}
+  .ccard .cedit.nameedit input[type="text"]{
+    display:block;width:100%;max-width:420px;box-sizing:border-box;
+    font-family:inherit;font-size:0.95rem;font-weight:700;color:var(--ink);
+    padding:9px 12px;border:2px solid var(--teal);border-radius:8px;background:#fff;
+  }
+  .ccard .cedit.nameedit .ckline{display:flex;align-items:flex-start;gap:6px;font-size:0.82rem;margin-top:8px;cursor:pointer;line-height:1.5;}
+  .ccard .cedit.nameedit .ckline input{margin-top:3px;flex:none;}
+  /* 4단계: 에셋 표에 아직 없는 이름을 채우는 줄 (V8.11) */
+  .missbar{
+    display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap;
+    border:1px dashed var(--orange);border-radius:10px;background:var(--orange-soft);
+    padding:12px 14px;margin:12px 0;font-size:0.85rem;line-height:1.6;
+  }
+  .missbar[hidden]{display:none;}
+  .missbar > div{flex:1 1 260px;min-width:0;word-break:keep-all;overflow-wrap:anywhere;}
+  .missbar b{color:var(--orange-dark);}
+  .missbar.flash{box-shadow:0 0 0 3px var(--orange);}
   .tbadge{
     display:inline-block;font-size:0.68rem;font-weight:700;border-radius:5px;
     padding:1px 7px;color:#fff;vertical-align:1px;
@@ -411,11 +430,11 @@
   <header class="app-head">
     <div class="headtop">
       <div class="headtitle">
-        <h1>동화책 프롬프트 생성기 <span style="font-size:0.9rem;color:var(--orange);">V8.10 · 오디오 플립북</span></h1>
+        <h1>AI그림책 프롬프트 생성기 <span style="font-size:0.9rem;color:var(--orange);">V8.11 · 오디오 플립북</span></h1>
       </div>
       <div class="credit">
         made by <b>이경하</b>
-        <span class="claude">Claude 수정 · 2026.11.20</span>
+        <span class="claude">Claude 수정 · 2026.12.11</span>
       </div>
     </div>
     <div class="keybox">
@@ -552,7 +571,7 @@
       <span class="chip char">캐릭터</span><span class="chip scene">장면</span><span class="chip prop">도구</span>
     </div>
     <div class="cards" id="cards2"></div>
-    <div class="resulthint">아래 원본 표를 직접 고치면 카드도 함께 바뀌고, 다음 단계에도 고친 내용이 사용됩니다. (열 순서: 종류 | 에셋 이름 | 설명 | 참조 이미지 프롬프트)</div>
+    <div class="resulthint">카드의 [이름 수정]으로 캐릭터·장면·도구의 이름을 바꿀 수 있습니다(원고와 장면 프롬프트에 적힌 이름도 함께 바꿀 수 있어요). 아래 원본 표를 직접 고치면 카드도 함께 바뀌고, 다음 단계에도 고친 내용이 사용됩니다. (열 순서: 종류 | 에셋 이름 | 설명 | 참조 이미지 프롬프트)</div>
     <textarea class="result" id="s2result" placeholder="[에셋 생성] 버튼을 누르면 여기에 결과 표가 채워집니다."></textarea>
     <div class="nav">
       <button class="btn ghost" data-go="2" type="button">이전 단계</button>
@@ -573,16 +592,19 @@
       <button class="btn primary" id="btnGen4" type="button">장면 생성</button>
     </div>
     <div class="error" id="err4"></div>
+    <div class="missbar" id="miss4" hidden>
+      <div><b>에셋 표에 아직 없는 이름 <span id="miss4cnt"></span></b><br><span id="miss4names"></span><br>버튼을 누르면 이 에셋들의 참조 프롬프트를 AI가 만들어 아래 <b>추가 에셋</b>에 넣습니다. ([장면 생성]을 하면 자동으로 채워집니다)</div>
+      <button class="btn primary small" id="btnFill4" type="button">빠진 에셋 만들기</button>
+    </div>
     <div class="extra4" id="extra4" hidden>
       <div class="extrahead">추가 에셋 <span class="cnt" id="extra4cnt"></span></div>
-      <p class="extranote">3단계 에셋 표에 없는 배경이 필요해서 4단계에서 새로 만든 에셋입니다. 3단계 에셋처럼 참조 이미지를 먼저 만들어 두고, 아래 장면 카드에서 <span class="chip scene extra">(추가)</span> 표시가 붙은 쪽을 그릴 때 함께 첨부하세요.</p>
+      <p class="extranote">3단계 에셋 표에 없어서 4단계에서 새로 만든 에셋입니다. 3단계 에셋처럼 참조 이미지를 먼저 만들어 두고, 아래 장면 카드에서 <span class="chip scene extra">(추가)</span> 표시가 붙은 쪽을 그릴 때 함께 첨부하세요.</p>
       <div class="cards" id="cards4x"></div>
     </div>
     <div class="resulthead">장면별 최종 이미지 프롬프트 카드</div>
     <div class="legend">칩을 누르면 그 에셋의 참조 프롬프트가 복사됩니다 ·
       <span class="chip char">캐릭터</span><span class="chip scene">장면</span><span class="chip prop">도구</span>
       <span class="chip scene extra">(추가) 4단계에서 만든 에셋</span>
-      <span class="chip missing">이름을 못 찾음</span>
     </div>
     <div class="cards" id="cards4"></div>
     <div class="resulthint">카드의 [장면 수정]으로 그 쪽 장면 프롬프트를 바로 고칠 수 있습니다. 아래 원본 표를 직접 고쳐도 카드가 함께 바뀝니다. 카드의 복사 버튼을 누르면 장면 프롬프트 + 첨부할 참조 이미지 안내 + 화풍·크기 태그가 함께 복사됩니다. (열 순서: 페이지 | 사용 에셋 | 장면 프롬프트 · 추가 에셋이 있으면 그 아래에 [추가 에셋] 표가 이어집니다: 종류 | 에셋 이름 | 설명 | 참조 이미지 프롬프트)</div>
@@ -732,7 +754,7 @@
 /* ---------- 상태 저장 ---------- */
 var LS_KEY = "storybookAssetPromptApp_v1";          /* V7부터 별도 저장 공간 (예전 앱과 섞이지 않게) */
 var LS_API_KEY = "storybookPromptApp_apiKey";        /* API 키는 예전 앱과 공유 (사용자 동의 시에만 저장) */
-var APP_VERSION = "V8.10 오디오 플립북 · Claude 수정 2026.11.20";
+var APP_VERSION = "V8.11 오디오 플립북 · Claude 수정 2026.12.11";
 var LAST_STEP = 7;
 /* 단계 번호 → 패널·결과칸. V8.1에서 2단계(원고)·3단계(에셋) 순서를 바꿨지만,
    입력칸 id(s2*=에셋, s3*=원고)는 저장 파일 호환을 위해 그대로 둔다 */
@@ -1096,12 +1118,14 @@ function parseAssetRow(cells){
   }
   a.name = a.name.trim();
   if(!a.name || !a.prompt) return null;
+  a.line = cells.line;                                              /* 원본 표의 몇 번째 줄 · 이름이 몇 번째 칸인지 — [이름 수정]에서 쓴다 (V8.11) */
+  a.nameCol = (t0 && cells.length >= 3) ? 1 : 0;
   return a;
 }
 function assetList(){
   var rows = dropHeader(parseTableRows(document.getElementById("s2result").value));
   var list = [];
-  rows.forEach(function(cells){ var a = parseAssetRow(cells); if(a) list.push(a); });
+  rows.forEach(function(cells){ var a = parseAssetRow(cells); if(a){ a.src = "s2result"; list.push(a); } });
   return list;
 }
 function findAsset(list, name){
@@ -1111,7 +1135,73 @@ function findAsset(list, name){
   for(var j=0;j<list.length;j++){ if(list[j].name.toLowerCase() === low) return list[j]; }
   return null;
 }
-/* 4단계 '사용 에셋' 칸 파싱 → [{type,name,isNew,missing}] */
+/* ---- 이름이 조금 다르게 적혀도 같은 에셋으로 알아보기 (V8.11) ---- */
+/* 비교용 이름: 괄호 속 설명·띄어쓰기·문장부호를 빼고 소문자로. 예) "보리 (곰)" → "보리", "털실  바구니" → "털실바구니" */
+function normName(s){
+  s = String(s || "").toLowerCase();
+  var t = s.replace(/\([^)]*\)|\[[^\]]*\]|（[^）]*）/g, "");
+  if(!t.replace(/\s/g, "")) t = s;
+  return t.replace(/[\s'"“”‘’`*.,·ㆍ・\-_~!?()\[\]（）]/g, "");
+}
+/* 두 글의 가장 긴 공통 부분열 길이 (글자 순서를 지키며 겹치는 글자 수) */
+function lcsLen(a, b){
+  var prev = [], i, j;
+  for(j = 0; j <= b.length; j++) prev[j] = 0;
+  for(i = 1; i <= a.length; i++){
+    var cur = [0];
+    for(j = 1; j <= b.length; j++) cur[j] = a.charAt(i-1) === b.charAt(j-1) ? prev[j-1] + 1 : Math.max(prev[j], cur[j-1]);
+    prev = cur;
+  }
+  return prev[b.length];
+}
+/* 4단계 '사용 에셋'에 적힌 이름 → 에셋. 차례로: ① 똑같은 이름 ② 띄어쓰기·괄호·문장부호만 다른 이름
+   ③ 한쪽이 다른 쪽을 품은 이름("보리" ↔ "꼬마 곰 보리")이나 거의 같은 이름(겹치는 글자 76% 이상) 가운데 가장 비슷한 것.
+   ③은 종류(캐릭터·장면·도구)가 적혀 있으면 같은 종류 안에서만 찾고, '(신규)'라고 적힌 이름에는 쓰지 않는다(새 배경을 있던 배경으로 잘못 잇지 않게). */
+function resolveAsset(list, name, type, isNew){
+  var hit = findAsset(list, name);
+  if(hit) return hit;
+  var n = normName(name);
+  if(!n) return null;
+  var same = type ? list.filter(function(a){ return a.type === type; }) : list;
+  var pools = type ? [same, list] : [list];
+  for(var p = 0; p < pools.length; p++){
+    for(var i = 0; i < pools[p].length; i++){ if(normName(pools[p][i].name) === n) return pools[p][i]; }
+  }
+  if(isNew) return null;
+  var best = null, bestScore = 0;
+  same.forEach(function(a){
+    var m = normName(a.name);
+    if(!m) return;
+    var contains = Math.min(n.length, m.length) >= 2 && (n.indexOf(m) !== -1 || m.indexOf(n) !== -1);
+    var score = 2 * lcsLen(n, m) / (n.length + m.length);
+    if(!contains && score < 0.76) return;
+    if(score > bestScore){ best = a; bestScore = score; }
+  });
+  return best;
+}
+/* '사용 에셋' 칸에서 이름만 골라 fn(이름, 종류, 신규인지)이 돌려준 글로 바꾼 칸을 돌려준다.
+   fn이 null을 돌려주면 그 이름은 그대로. 종류 낱말·구분 기호·'(신규)'·띄어쓰기는 건드리지 않는다 (나누는 규칙은 parseUsedAssets와 같다) */
+function mapUsedNames(cell, fn){
+  var hadType = false;
+  return String(cell || "").split(/(\/|;|\r?\n)/).map(function(seg, i){
+    if(i % 2) return seg;
+    var m = /^([^:：]*)([:：])([\s\S]*)$/.exec(seg);
+    var type = m ? typeFromWord(m[1]) : null;
+    var head = "", body = seg;
+    if(type){ hadType = true; head = m[1] + m[2]; body = m[3]; }
+    else if(hadType) return seg;
+    return head + body.split(/([,，、·])/).map(function(tok, j){
+      if(j % 2) return tok;
+      var mm = /^(\s*(?:[-•]\s*)?(?:\(?\s*신규\s*\)?\s*)?)([\s\S]*?)(\s*)$/.exec(tok);
+      var core = mm[2];
+      if(!core || /^(없음|none|n\/a|-)$/i.test(core)) return tok;
+      var r = fn(core, type, /신규/.test(mm[1]));
+      return r == null ? tok : mm[1] + r + mm[3];
+    }).join("");
+  }).join("");
+}
+/* 4단계 '사용 에셋' 칸 파싱 → [{type,name,isNew,missing,asset,typed}]
+   name = 에셋을 찾았으면 에셋 표의 이름(조금 다르게 적혀 있어도 표의 이름으로 보여 주고 복사한다), 못 찾았으면 적힌 그대로 */
 function parseUsedAssets(cell, list){
   var out = [];
   if(!cell) return out;
@@ -1121,9 +1211,10 @@ function parseUsedAssets(cell, list){
     if(!name || /^(없음|none|n\/a|-)$/i.test(name)) return;
     var isNew = /^\(?\s*신규\s*\)?/.test(name);
     if(isNew) name = name.replace(/^\(?\s*신규\s*\)?\s*/, "").trim();
-    var found = findAsset(list, name);
+    var found = resolveAsset(list, name, type, isNew);
+    if(found && out.some(function(o){ return o.asset === found; })) return;   /* 같은 에셋을 두 번 적은 경우 */
     var ty = type || (found ? found.type : null);
-    out.push({ type: ty || "char", name: name, isNew: isNew, missing: !found, asset: found });
+    out.push({ type: ty || "char", name: found ? found.name : name, isNew: isNew, missing: !found, asset: found, typed: !!type });
   }
   var segs = txt.split(/\s*\/\s*|\s*;\s*|\r?\n/);
   var hadType = false;
@@ -1157,7 +1248,7 @@ function s4Parts(){
       if(!a) return;
       a.name = a.name.replace(/^\(?\s*신규\s*\)?\s*/, "").trim();
       if(!a.name || findAsset(base, a.name) || findAsset(extra, a.name)) return;
-      a.extra = true;
+      a.extra = true; a.src = "s4result";
       extra.push(a);
       return;
     }
@@ -1268,7 +1359,115 @@ function makeAssetCard(a, note){
     card.appendChild(st);
   }
   card.appendChild(makeCopyBtn(function(){ return assetCopyText(a); }));
+  card.setAttribute("data-asset", a.name);
+  card.appendChild(makeEditBtn("이름 수정", function(){ openNameEdit(card, n, a); }));
   return card;
+}
+/* ---- 에셋 이름 고치기 (V8.11) ----
+   이름 칸만 바꾸면 4단계 '사용 에셋'이 그 이름을 못 찾게 되므로 함께 바꾼다:
+   ① 에셋 표(3단계, 추가 에셋이면 4단계 표)의 이름 칸 ② 4단계 '사용 에셋' 칸에서 이 에셋을 가리키던 이름
+   ③ (고르면) 줄거리·원고·에셋 설명·장면 프롬프트 글 속에 적힌 옛 이름 */
+var NAME_FIELDS = ["s1result", "s3result", "s2result", "s4result"];
+function countIn(text, word){ return word ? String(text).split(word).length - 1 : 0; }
+function tableLine(parsed){ return parsed.tab ? parsed.cells.join("\t") : "| " + parsed.cells.join(" | ") + " |"; }
+function renameAsset(a, newName, alsoText){
+  var old = a.name, PH = "\uE000", PH2 = "\uE001";
+  var val = {};
+  NAME_FIELDS.forEach(function(id){ val[id] = document.getElementById(id).value; });
+  var parts = s4Parts();
+  var all = assetList().concat(parts.extra);
+  /* ① 이름 칸 */
+  var lines = val[a.src].split(/\r?\n/);
+  var parsed = (a.line >= 0 && a.line < lines.length) ? splitTableLine(lines[a.line]) : null;
+  if(!parsed || parsed.cells.length <= a.nameCol) return false;
+  if(stripMd(parsed.cells[a.nameCol]).replace(/^\(?\s*신규\s*\)?\s*/, "").trim() !== old) return false;
+  parsed.cells[a.nameCol] = PH;
+  lines[a.line] = tableLine(parsed);
+  val[a.src] = lines.join("\n");
+  /* ② 4단계 '사용 에셋' 칸 */
+  var l4 = val.s4result.split(/\r?\n/);
+  parts.pages.forEach(function(cells){
+    if(cells.length < 3) return;
+    var p = splitTableLine(l4[cells.line]);
+    if(!p || p.cells.length < 3) return;
+    var nu = mapUsedNames(p.cells[1], function(core, type, isNew){
+      var f = resolveAsset(all, stripMd(core), type, isNew);
+      return f && f.name === old ? PH : null;
+    });
+    if(nu !== p.cells[1]){ p.cells[1] = nu; l4[cells.line] = tableLine(p); }
+  });
+  val.s4result = l4.join("\n");
+  /* ③ 글 속의 옛 이름. 새 이름이 옛 이름을 품고 있으면("보리" → "꼬마 보리") 이미 새 이름으로 적힌 곳이 두 번 바뀌지 않게 먼저 가려 둔다 */
+  if(alsoText){
+    var guard = newName.indexOf(old) !== -1;
+    NAME_FIELDS.forEach(function(id){
+      var v = val[id];
+      if(guard) v = v.split(newName).join(PH2);
+      v = v.split(old).join(newName);
+      if(guard) v = v.split(PH2).join(newName);
+      val[id] = v;
+    });
+  }
+  var changed = [];
+  NAME_FIELDS.forEach(function(id){
+    var el = document.getElementById(id), v = val[id].split(PH).join(newName);
+    if(v !== el.value){ el.value = v; changed.push(el); }
+  });
+  /* 결과칸을 직접 고쳤을 때와 같은 길로: 자동 보관 + 카드 다시 그리기 */
+  changed.forEach(function(el){ el.dispatchEvent(new Event("input", { bubbles: true })); });
+  return true;
+}
+function openNameEdit(card, nameEl, a){
+  if(card.classList.contains("editing")) return;
+  card.classList.add("editing");
+  var box = document.createElement("div"); box.className = "cedit nameedit";
+  var inp = document.createElement("input"); inp.type = "text"; inp.value = a.name; inp.maxLength = 40;
+  inp.setAttribute("aria-label", TYPE_LABEL[a.type] + " 이름 수정");
+  var total = NAME_FIELDS.reduce(function(s, id){ return s + countIn(document.getElementById(id).value, a.name); }, 0);
+  var ckl = document.createElement("label"); ckl.className = "ckline";
+  var ck = document.createElement("input"); ck.type = "checkbox"; ck.checked = a.name.length >= 2;
+  ckl.appendChild(ck);
+  ckl.appendChild(document.createTextNode("줄거리·원고·에셋 설명·장면 프롬프트에 적힌 「" + a.name + "」도 모두 새 이름으로 바꾸기 (지금 " + total + "곳)"));
+  var hint = document.createElement("div"); hint.className = "cedithint";
+  hint.textContent = (a.name.length < 2 ? "이름이 한 글자라 다른 낱말 속 글자까지 바뀔 수 있어 꺼 두었습니다. " : "") +
+    "4단계 '사용 에셋'의 이름은 늘 함께 바뀝니다. 이미 만든 그림·음성 파일은 바뀌지 않습니다. (Enter 저장 · Esc 취소)";
+  var msg = document.createElement("div"); msg.className = "ceditmsg"; msg.setAttribute("role", "alert");
+  var row = document.createElement("div"); row.className = "ceditrow";
+  var ok = document.createElement("button"); ok.type = "button"; ok.className = "copybtn save"; ok.textContent = "이름 저장";
+  var no = document.createElement("button"); no.type = "button"; no.className = "copybtn"; no.textContent = "취소";
+  function close(){
+    if(box.parentNode) box.parentNode.removeChild(box);
+    card.classList.remove("editing");
+  }
+  function save(){
+    var v = inp.value.replace(/\s+/g, " ").trim();
+    if(!v){ msg.textContent = "이름이 비어 있습니다."; return; }
+    if(/[|\t]/.test(v)){ msg.textContent = "이름에는 | 기호를 쓸 수 없습니다."; return; }
+    if(/[,，、·\/;:：]/.test(v)){ msg.textContent = "이름에는 쉼표( , ) · 가운뎃점( · ) · 빗금( / ) · 쌍점( : )을 쓸 수 없습니다. 4단계 '사용 에셋' 칸에서 이름을 나누는 기호라서요."; return; }
+    if(/^\(?\s*신규\s*\)?/.test(v) || typeFromWord(v) || /^(없음|none|n\/a|-)$/i.test(v)){ msg.textContent = "이 이름은 쓸 수 없습니다. 다른 이름을 적어 주세요."; return; }
+    if(v === a.name){ close(); return; }
+    var others = assetList().concat(s4Parts().extra).filter(function(o){ return o.name !== a.name; });
+    if(others.some(function(o){ return normName(o.name) === normName(v); })){ msg.textContent = "같은 이름의 에셋이 이미 있습니다. 다른 이름을 적어 주세요."; return; }
+    if(!renameAsset(a, v, ck.checked)){
+      msg.textContent = "원본 표에서 이 에셋을 찾지 못해 바꾸지 못했습니다. 아래 원본 표에서 직접 고쳐 주세요.";
+      return;
+    }
+    document.querySelectorAll(".ccard[data-asset]").forEach(function(c){
+      if(c.getAttribute("data-asset") !== v) return;
+      c.classList.add("justsaved"); setTimeout(function(){ c.classList.remove("justsaved"); }, 1600);
+    });
+  }
+  ok.addEventListener("click", save);
+  no.addEventListener("click", close);
+  inp.addEventListener("keydown", function(e){
+    if(e.isComposing) return;   /* 한글 조합 중의 Enter·Esc 는 무시 */
+    if(e.key === "Enter"){ e.preventDefault(); save(); }
+    else if(e.key === "Escape"){ e.preventDefault(); close(); }
+  });
+  row.appendChild(ok); row.appendChild(no);
+  box.appendChild(inp); box.appendChild(ckl); box.appendChild(hint); box.appendChild(msg); box.appendChild(row);
+  nameEl.parentNode.insertBefore(box, nameEl.nextSibling);
+  inp.focus(); inp.select();
 }
 function renderCards3(){
   var box = document.getElementById("cards3");
@@ -1400,6 +1599,56 @@ function renderExtra4(extra, usedIn){
     box.appendChild(makeAssetCard(a, pages.length ? "쓰이는 쪽: " + pages.join(", ") : "어느 쪽에서도 쓰이지 않음"));
   });
 }
+/* 4단계: 에셋 표에 아직 없는 이름 줄 (V8.11). 없으면 숨긴다 */
+var missing4 = [];
+function renderMiss4(miss){
+  missing4 = miss;
+  var bar = document.getElementById("miss4");
+  bar.hidden = !miss.length;
+  if(!miss.length) return;
+  document.getElementById("miss4cnt").textContent = miss.length + "개";
+  document.getElementById("miss4names").textContent = miss.map(function(m){
+    return TYPE_LABEL[m.type] + " 「" + m.name + "」(" + m.pages.join(", ") + "쪽)";
+  }).join(" · ");
+}
+/* AI가 만든 에셋 줄을 4단계 결과칸의 [추가 에셋] 표에 덧붙인다. want = 만들려던 이름들. 덧붙인 개수를 돌려준다 */
+function appendExtraAssets(text, want){
+  var left = want.slice(), out = [];
+  dropHeader(parseTableRows(text)).forEach(function(cells){
+    if(!typeFromWord(cells[0]) || cells.length < 3) return;
+    var a = parseAssetRow(cells);
+    if(!a) return;
+    var nm = a.name.replace(/^\(?\s*신규\s*\)?\s*/, "").trim();
+    var w = resolveAsset(left, nm, null, false);
+    if(!w) return;
+    left.splice(left.indexOf(w), 1);
+    function cell(t){ return String(t || "").replace(/\s*\r?\n\s*/g, " ").replace(/\|/g, "/").trim(); }
+    out.push("| " + [TYPE_LABEL[w.typed ? w.type : a.type], w.name, cell(a.desc), cell(a.prompt)].join(" | ") + " |");
+  });
+  if(!out.length) return 0;
+  var el = document.getElementById("s4result");
+  var v = el.value.replace(/\s+$/, "");
+  if(v.indexOf("[추가 에셋]") === -1) v += "\n\n[추가 에셋]\n| 종류 | 에셋 이름 | 설명 | 참조 이미지 프롬프트 |\n|---|---|---|---|";
+  el.value = v + "\n" + out.join("\n");
+  el.dispatchEvent(new Event("input", { bubbles: true }));   /* 자동 보관 + 카드 다시 그리기 */
+  return out.length;
+}
+var filling4 = false;
+function fillMissing4(){
+  if(filling4 || !missing4.length) return;
+  clearError(4);
+  if(!document.getElementById("apiKey").value.trim()){ showError(4, "빠진 에셋을 만들려면 먼저 Gemini API 키를 입력하세요."); return; }
+  var want = missing4.slice();
+  filling4 = true;
+  withLoading(document.getElementById("btnFill4"), "빠진 에셋 만들기", function(){ return callGemini(prompt4x(want)); })
+    .then(function(text){
+      filling4 = false;
+      var n = appendExtraAssets(text, want);
+      if(!n) showError(4, "AI의 답에서 빠진 에셋을 읽지 못했습니다. [빠진 에셋 만들기]를 다시 눌러 주세요.");
+      else if(missing4.length) showError(4, "빠진 에셋 " + want.length + "개 가운데 " + n + "개만 만들어졌습니다. [빠진 에셋 만들기]를 한 번 더 눌러 주세요.");
+    })
+    .catch(function(err){ filling4 = false; showError(4, err.message); });
+}
 function renderCards4(){
   var box = document.getElementById("cards4");
   box.innerHTML = "";
@@ -1424,6 +1673,18 @@ function renderCards4(){
     pageData.push({ page: page, scene: scene, used: used, line: cells.line, keep: cells.length >= 3 ? 2 : 1 });
   });
   renderExtra4(parts.extra, usedIn);
+  /* 에셋 표에 아직 없는 이름 모으기 (같은 이름은 한 번만) → [빠진 에셋 만들기] 줄 */
+  var miss = [];
+  pageData.forEach(function(d){
+    d.used.forEach(function(u){
+      if(!u.missing) return;
+      var key = normName(u.name), no = pageNo(d.page);
+      var m = miss.filter(function(x){ return x.key === key; })[0];
+      if(!m){ m = { key: key, name: u.name, type: u.type, typed: u.typed, pages: [] }; miss.push(m); }
+      if(m.pages.indexOf(no) === -1) m.pages.push(no);
+    });
+  });
+  renderMiss4(miss);
   pageData.forEach(function(d){
     var page = d.page, scene = d.scene, used = d.used;
     var ref = refLine(used);
@@ -1441,13 +1702,13 @@ function renderCards4(){
       var chips = document.createElement("div"); chips.className = "chips";
       used.forEach(function(u){
         var isExtra = !!(u.asset && u.asset.extra);
-        var c = document.createElement(u.asset ? "button" : "span");
-        if(u.asset) c.type = "button";
-        c.className = "chip " + (u.missing ? "missing" : u.type) + (isExtra ? " extra" : "") + (u.asset ? " clickable" : "");
+        var c = document.createElement("button");
+        c.type = "button";
+        c.className = "chip " + u.type + (u.missing ? " pending" : "") + (isExtra ? " extra" : "") + (u.asset ? " clickable" : "");
         var k = document.createElement("span"); k.className = "k"; k.textContent = TYPE_LABEL[u.type] || "";
         c.appendChild(k);
-        /* (추가) = 위쪽 추가 에셋에 있는 것 · (신규) = 새 장면이라고 적혔지만 추가 에셋 표에 없는 것(예전 결과 등) */
-        c.appendChild(document.createTextNode((isExtra ? "(추가) " : (u.isNew && u.missing ? "(신규) " : "")) + u.name));
+        /* (추가) = 위쪽 추가 에셋에 있는 것 · (새 에셋) = 에셋 표에 아직 없는 것 → 위의 [빠진 에셋 만들기]로 채운다 */
+        c.appendChild(document.createTextNode((isExtra ? "(추가) " : (u.missing ? "(새 에셋) " : "")) + u.name));
         if(u.asset){
           c.title = (isExtra ? "4단계에서 새로 만든 추가 에셋입니다. " : "") + "누르면 이 에셋의 참조 프롬프트를 복사합니다\n" + assetCopyText(u.asset);
           c.addEventListener("click", function(){
@@ -1457,8 +1718,12 @@ function renderCards4(){
             });
           });
         } else {
-          c.title = u.isNew ? "새 장면이라고 적혀 있지만 [추가 에셋] 표에 이 이름이 없어 참조 프롬프트가 없습니다. [장면 생성]을 다시 하면 추가 에셋으로 만들어집니다."
-                            : "3단계 에셋 표와 추가 에셋에서 이 이름을 찾지 못했습니다. 이름이 조금 다르게 적혔을 수 있습니다.";
+          c.title = "에셋 표에 아직 없는 이름입니다. 위의 [빠진 에셋 만들기]를 누르면 참조 프롬프트를 만들어 추가 에셋에 넣습니다.";
+          c.addEventListener("click", function(){
+            var bar = document.getElementById("miss4");
+            bar.scrollIntoView({ block: "center", behavior: "smooth" });
+            bar.classList.add("flash"); setTimeout(function(){ bar.classList.remove("flash"); }, 1600);
+          });
         }
         chips.appendChild(c);
       });
@@ -1512,6 +1777,16 @@ function sceneFrameRule(){
       ". 크기·비율 숫자 자체는 프롬프트에 쓰지 마(복사할 때 자동으로 붙어)."
     : "";
 }
+/* 에셋 참조 프롬프트 작성 규칙 (공통 2줄 · 캐릭터 · 장면 · 도구). 3단계 [에셋 생성]과 4단계 [빠진 에셋 만들기]가 같이 쓴다 */
+function assetRules(styleLine, faces, frame){
+  return [
+    "- 공통: 각 프롬프트의 맨 앞에 " + styleLine,
+    "- 공통: '귀여운', '예쁜'처럼 모호한 표현 금지. 색(구체적인 색이름)·모양·크기·재질을 전부 구체적인 단어로 써. 괄호 ( ) 안에는 화풍·스타일 표현을 넣지 말고 오직 고정할 외형 정보만 넣어.",
+    "- 캐릭터: 한 장의 '캐릭터 시트(character design sheet, turnaround)'로 만들어. 한 이미지 안에 같은 캐릭터를 이렇게 배치해 — 윗줄: 전신 정면(front view), 전신 옆모습(side view, 왼쪽 프로필), 전신 뒷모습(back view)을 같은 크기·같은 중립 자세(두 팔을 자연스럽게 내리고 똑바로 선 자세)로 나란히 / 아랫줄: 얼굴 클로즈업 표정 " + faces.length + "개(" + faces.join(", ") + "). 프롬프트 본문에 이 배치를 영어 키워드로도 함께 써(예: 'character design sheet, full body turnaround: front view, side view, back view, same scale; expression sheet: ...'). 괄호 ( ) 안에 초상세 외형 고정 명세를 써. 항목 전부: 종/정체, 나이·성별 느낌, 체형·비율(머리:몸 비율), 피부/털 색·질감·무늬, 얼굴형, 눈(모양·크기·색), 코·입 모양, 귀/머리카락(모양·색), 시그니처 포인트 1~2개(어떤 장면에서도 변하지 않는 표식), 상의·하의·신발(종류·색·무늬), 액세서리, 대표 색 팔레트 2~3개. 문장 끝에 '모든 뷰와 표정에서 같은 캐릭터로 일관성 유지(consistent character), 화이트 배경, 글자·라벨 없음(no text, no labels)'을 쉼표와 함께 붙여.",
+    "- 장면: 캐릭터가 전혀 없는 빈 배경으로. 공간 전체 구조가 보이는 넓은 전경(와이드 샷). 괄호 ( ) 안에 고정 명세: 장소 종류, 공간 구조와 주요 사물 배치(왼쪽/가운데/오른쪽/앞/뒤), 핵심 지형지물 2~3개(어떤 페이지에서도 변하지 않는 표식), 색 팔레트, 시간대·조명·날씨, 분위기. 문장 끝에 '캐릭터 없음, 텍스트 없음'을 쉼표와 함께 붙여." + frame,
+    "- 도구: 물건 하나만 단독으로. 괄호 ( ) 안에 고정 명세: 종류, 크기 느낌(손에 쥐는 크기 등), 형태, 재질, 색, 무늬·장식, 시그니처 디테일 1~2개. 정면 또는 비스듬한 3/4 시점. 문장 끝에 '물건 단독, 화이트 배경'을 쉼표와 함께 붙여."
+  ];
+}
 var DEFAULT_FACES = "기쁨, 슬픔, 놀람, 화남";
 function facesList(){
   var raw = document.getElementById("s2faces").value.trim() || DEFAULT_FACES;
@@ -1543,18 +1818,48 @@ function prompt2(){
     "3. 도구: 이야기에서 중요한 역할을 하거나 반복 등장하는 물건·소품만 뽑아. 이름은 원고에 쓰인 이름 그대로 써.",
     "",
     "[프롬프트 작성 규칙]",
-    "- 공통: 각 프롬프트의 맨 앞에 다음 이미지 스타일을 쉼표와 함께 명시해(괄호 밖에): " + style,
-    "- 공통: '귀여운', '예쁜'처럼 모호한 표현 금지. 색(구체적인 색이름)·모양·크기·재질을 전부 구체적인 단어로 써. 괄호 ( ) 안에는 화풍·스타일 표현을 넣지 말고 오직 고정할 외형 정보만 넣어.",
-    "- 캐릭터: 한 장의 '캐릭터 시트(character design sheet, turnaround)'로 만들어. 한 이미지 안에 같은 캐릭터를 이렇게 배치해 — 윗줄: 전신 정면(front view), 전신 옆모습(side view, 왼쪽 프로필), 전신 뒷모습(back view)을 같은 크기·같은 중립 자세(두 팔을 자연스럽게 내리고 똑바로 선 자세)로 나란히 / 아랫줄: 얼굴 클로즈업 표정 " + faces.length + "개(" + faces.join(", ") + "). 프롬프트 본문에 이 배치를 영어 키워드로도 함께 써(예: 'character design sheet, full body turnaround: front view, side view, back view, same scale; expression sheet: ...'). 괄호 ( ) 안에 초상세 외형 고정 명세를 써. 항목 전부: 종/정체, 나이·성별 느낌, 체형·비율(머리:몸 비율), 피부/털 색·질감·무늬, 얼굴형, 눈(모양·크기·색), 코·입 모양, 귀/머리카락(모양·색), 시그니처 포인트 1~2개(어떤 장면에서도 변하지 않는 표식), 상의·하의·신발(종류·색·무늬), 액세서리, 대표 색 팔레트 2~3개. 문장 끝에 '모든 뷰와 표정에서 같은 캐릭터로 일관성 유지(consistent character), 화이트 배경, 글자·라벨 없음(no text, no labels)'을 쉼표와 함께 붙여.",
-    "- 장면: 캐릭터가 전혀 없는 빈 배경으로. 공간 전체 구조가 보이는 넓은 전경(와이드 샷). 괄호 ( ) 안에 고정 명세: 장소 종류, 공간 구조와 주요 사물 배치(왼쪽/가운데/오른쪽/앞/뒤), 핵심 지형지물 2~3개(어떤 페이지에서도 변하지 않는 표식), 색 팔레트, 시간대·조명·날씨, 분위기. 문장 끝에 '캐릭터 없음, 텍스트 없음'을 쉼표와 함께 붙여." + frame,
-    "- 도구: 물건 하나만 단독으로. 괄호 ( ) 안에 고정 명세: 종류, 크기 느낌(손에 쥐는 크기 등), 형태, 재질, 색, 무늬·장식, 시그니처 디테일 1~2개. 정면 또는 비스듬한 3/4 시점. 문장 끝에 '물건 단독, 화이트 배경'을 쉼표와 함께 붙여.",
+  ].concat(assetRules("다음 이미지 스타일을 쉼표와 함께 명시해(괄호 밖에): " + style, faces, frame), [
     "- 표 칸 안에는 | 기호를 쓰지 마. 설명 칸은 한 줄로 짧게(어떤 역할인지, 어느 대목에 나오는지).",
     "",
     "[출력 형식]",
     "다른 말 없이 아래 마크다운 표만 출력해. 종류 칸에는 '캐릭터', '장면', '도구' 셋 중 하나만 써. 캐릭터 → 장면 → 도구 순서로 나열해.",
     "| 종류 | 에셋 이름 | 설명 | 참조 이미지 프롬프트 |",
     "|---|---|---|---|"
-  ].join("\n");
+  ]).join("\n");
+}
+/* 4단계 [빠진 에셋 만들기]: 사용 에셋에는 적혔지만 에셋 표에 없는 이름들의 참조 프롬프트만 만든다 (V8.11) */
+function prompt4x(want){
+  var style = document.getElementById("s2style").value.trim();
+  return [
+    "아래는 그림동화의 에셋 표, 페이지별 원고, 페이지별 장면 프롬프트 표야.",
+    "장면 프롬프트 표의 '사용 에셋' 칸에는 적혀 있지만 에셋 표에는 없는 에셋이 있어. 그 에셋들만, 참조 이미지 생성 프롬프트를 만들어줘.",
+    "",
+    "[만들 에셋 — 이것만 만들어]"
+  ].concat(want.map(function(w){
+    return "- " + (w.typed ? TYPE_LABEL[w.type] + ": " : "") + w.name + " (쓰이는 쪽: " + w.pages.join(", ") + ")";
+  }), [
+    "",
+    "[에셋 표 — 이미 있는 에셋. 다시 만들지 마]",
+    document.getElementById("s2result").value.trim(),
+    "",
+    "[페이지별 원고]",
+    document.getElementById("s3result").value.trim(),
+    "",
+    "[장면 프롬프트 표]",
+    document.getElementById("s4result").value.trim(),
+    "",
+    "[작성 규칙]",
+    "- 원고와 장면 프롬프트에서 그 에셋이 어떻게 묘사됐는지 읽고, 그 모습과 어긋나지 않게 써. 에셋 표의 에셋들과 색감·분위기가 이어지게 써.",
+    "- 에셋 이름 칸에는 [만들 에셋]에 적힌 이름을 글자 하나 다르지 않게 그대로 써. 종류가 적혀 있지 않은 것은 캐릭터·장면·도구 중 알맞은 것을 골라."
+  ], assetRules(style ? "다음 이미지 스타일을 쉼표와 함께 명시해(괄호 밖에): " + style
+                      : "에셋 표의 프롬프트 맨 앞에 쓰인 이미지 스타일 표현을 그대로 써(괄호 밖에).", facesList(), sceneFrameRule()), [
+    "- 표 칸 안에는 | 기호를 쓰지 마. 설명 칸은 한 줄로 짧게(어떤 역할인지, 어느 쪽에 나오는지).",
+    "",
+    "[출력 형식]",
+    "다른 말 없이 아래 마크다운 표만 출력해. 종류 칸에는 '캐릭터', '장면', '도구' 셋 중 하나만 써. [만들 에셋]마다 한 줄씩.",
+    "| 종류 | 에셋 이름 | 설명 | 참조 이미지 프롬프트 |",
+    "|---|---|---|---|"
+  ]).join("\n");
 }
 function prompt3(){
   var story = document.getElementById("s1result").value.trim();
@@ -1598,7 +1903,7 @@ function prompt4(){
     "",
     "[작성 규칙 - 반드시 지켜]",
     "1. 사용 에셋 칸: 그 페이지 그림에 등장하는 에셋을 에셋 표의 '에셋 이름'과 글자 하나 다르지 않게 똑같이 적어. 형식은 정확히 이렇게: 캐릭터: 이름1, 이름2 / 장면: 이름 / 도구: 이름1, 이름2 — 해당 종류가 없으면 '없음'이라고 써. 장면은 페이지마다 반드시 1개를 골라.",
-    "2. 장면은 먼저 에셋 표에서 골라. 에셋 표의 어떤 장면으로도 그릴 수 없는 배경이 꼭 필요할 때만 장면 칸에 '(신규) 이름'으로 적고, 그 배경을 맨 아래 [추가 에셋] 표에 반드시 한 줄로 넣어. 같은 신규 배경을 여러 페이지에서 쓰면 이름을 똑같이 쓰고, [추가 에셋] 표에는 한 번만 넣어. 캐릭터는 표에 있는 주요 캐릭터만 사용 에셋에 적고, 표에 없는 단역은 장면 프롬프트 본문에서만 외형을 짧게 묘사해.",
+    "2. 장면은 먼저 에셋 표에서 골라. 에셋 표의 어떤 장면으로도 그릴 수 없는 배경이 꼭 필요할 때만 장면 칸에 '(신규) 이름'으로 적고, 그 배경을 맨 아래 [추가 에셋] 표에 반드시 한 줄로 넣어. 같은 신규 배경을 여러 페이지에서 쓰면 이름을 똑같이 쓰고, [추가 에셋] 표에는 한 번만 넣어. 캐릭터와 도구는 에셋 표에 있는 것만 사용 에셋에 적고, 표에 없는 단역·소품은 사용 에셋에 적지 말고 장면 프롬프트 본문에서만 외형을 짧게 묘사해.",
     "3. 장면 프롬프트 칸: 그림 한 장을 완성할 수 있도록 전체 장면을 구체적으로 묘사해 — 구도와 카메라(와이드/미디엄/클로즈업, 눈높이/부감 등), 각 캐릭터의 위치·자세·표정·행동, 배경(장면 에셋의 공간 구조와 사물 배치를 그대로 유지), 도구의 위치와 쓰임, 조명·시간대·분위기·감정.",
     "4. 에셋은 반드시 에셋 표의 이름을 그대로 써. 캐릭터는 처음 언급할 때 '이름(시그니처 포인트 1~2개)'처럼 핵심 식별 특징만 짧게 덧붙이고, 외형 전체를 다시 쓰지는 마(참조 이미지가 첨부되니까). 색·의상·시그니처 포인트를 에셋 표와 다르게 바꾸는 것은 절대 금지.",
     "5. 캐릭터 시트의 중립 자세(정면, 팔 내림, 똑바로 서기)를 그대로 쓰지 말고, 그 장면에 어울리는 새로운 자세·표정·행동으로 써. 표정은 시트에 있는 표정 중 하나를 골라 쓰면 참조 이미지와 맞추기 좋아.",
@@ -1689,7 +1994,11 @@ bindGen(4, "btnGen4", "장면 생성", function(){
   if(!document.getElementById("s2result").value.trim()) return "3단계 에셋 표가 비어 있습니다.";
   if(!document.getElementById("s3result").value.trim()) return "2단계 원고가 비어 있습니다.";
   return "";
-}, prompt4, "s4result", renderCards4);
+}, prompt4, "s4result", function(){
+  renderCards4();
+  if(missing4.length) fillMissing4();   /* 에셋 표에 없는 이름이 남았으면 그 에셋을 이어서 만든다 (V8.11) */
+});
+document.getElementById("btnFill4").addEventListener("click", fillMissing4);
 
 /* ---------- 이벤트 연결 ---------- */
 document.getElementById("btnKeySave").addEventListener("click", function(){
@@ -2790,6 +3099,40 @@ function flipbookViewer(BOOK, root, opts){
     if(!pf) return;
     var pw = host.clientWidth / (portrait() ? 1 : 2);
     host.style.setProperty("--bfont", Math.max(12, Math.min(34, pw * 0.052)).toFixed(1) + "px");
+    fitText();
+  }
+  /* 원고가 길어 쪽 밖으로 넘치는 쪽은 그 쪽만 글자를 줄여 다 보이게 한다 (V8.11).
+     책장 넘김 라이브러리가 안 보이는 쪽을 숨겨 두어(display:none) 크기를 잴 수 없으므로,
+     같은 크기의 보이지 않는 쪽을 하나 만들어 거기서 잰다. 먼저 줄 간격을 1.9 → 1.6 으로 좁히고, 그래도 넘치면 글자를 줄인다 */
+  function fitText(){
+    if(!pf || picOnly) return;
+    var texts = host.querySelectorAll(".bpage.text .ptext");
+    if(!texts.length) return;
+    var pw = host.clientWidth / (portrait() ? 1 : 2), ph = pw * ratio;
+    if(!(pw > 0)) return;
+    var box = document.createElement("div"); box.className = "bpage text";
+    box.style.cssText = "position:absolute;left:0;top:0;visibility:hidden;pointer-events:none;width:" + pw + "px;height:" + ph + "px;";
+    var fill = document.createElement("div"); fill.className = "fill";
+    var probe = document.createElement("div"); probe.className = "ptext";
+    fill.appendChild(probe); box.appendChild(fill); host.appendChild(box);
+    var cs = getComputedStyle(fill);
+    var base = parseFloat(cs.fontSize) || 18;
+    var avail = ph - (parseFloat(cs.paddingTop) || 0) - (parseFloat(cs.paddingBottom) || 0);
+    var minFs = Math.max(7, base * 0.35);
+    for(var i = 0; i < texts.length; i++){
+      var el = texts[i], fs = base, lh = 1.9;
+      probe.textContent = el.textContent;
+      probe.style.fontSize = ""; probe.style.lineHeight = "";
+      for(var k = 0; k < 80 && probe.offsetHeight > avail + 0.5; k++){
+        if(lh > 1.6) lh = Math.max(1.6, lh - 0.1);
+        else if(fs > minFs) fs = Math.max(minFs, fs * 0.96);
+        else break;
+        probe.style.fontSize = fs.toFixed(2) + "px"; probe.style.lineHeight = lh.toFixed(2);
+      }
+      el.style.fontSize = fs < base ? fs.toFixed(2) + "px" : "";
+      el.style.lineHeight = lh < 1.9 ? lh.toFixed(2) : "";
+    }
+    host.removeChild(box);
   }
   function info(){
     var auto = q("auto").checked ? " · 자동 넘김 켜짐" : "";
@@ -2897,7 +3240,7 @@ function flipbookViewer(BOOK, root, opts){
       book.appendChild(pi);
       if(!picOnly){
         var pt = mk("text");
-        var tx = document.createElement("div"); tx.textContent = p.text || "";
+        var tx = document.createElement("div"); tx.className = "ptext"; tx.textContent = p.text || "";
         var no = document.createElement("div"); no.className = "pno"; no.textContent = p.n;
         pt.firstChild.appendChild(tx); pt.firstChild.appendChild(no); book.appendChild(pt);
       }
@@ -3008,6 +3351,8 @@ function flipbookViewer(BOOK, root, opts){
   document.addEventListener("fullscreenchange", onFs);
   document.addEventListener("keydown", onKey);
   build(0);
+  /* 글꼴이 늦게 내려오면 글자 폭이 달라지므로 한 번 더 맞춘다 */
+  if(document.fonts && document.fonts.ready && document.fonts.ready.then) document.fonts.ready.then(function(){ if(alive) fitText(); });
   return {
     stop: stop,
     refresh: rebuild,
@@ -3103,7 +3448,7 @@ function buildExportHtml(book, lib){
   return "<!DOCTYPE html>\n<html lang=\"ko\">\n<head>\n<meta charset=\"UTF-8\">\n" +
     "<meta name=\"viewport\" content=\"width=device-width, initial-scale=1.0\">\n" +
     "<title>" + title + " · 오디오 플립북</title>\n" +
-    "<meta name=\"generator\" content=\"동화책 프롬프트 생성기 V8 · 오디오 플립북 / 책장 넘김: page-flip 2.0.7 (MIT License, https://github.com/Nodlik/StPageFlip)\">\n" +
+    "<meta name=\"generator\" content=\"AI그림책 프롬프트 생성기 V8 · 오디오 플립북 / 책장 넘김: page-flip 2.0.7 (MIT License, https://github.com/Nodlik/StPageFlip)\">\n" +
     "<link href=\"https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;900&display=swap\" rel=\"stylesheet\">\n" +
     "<style>\n" + EXPORT_PAGE_CSS + "\n" + VIEWER_CSS + "\n</style>\n</head>\n<body>\n" +
     "<noscript>이 파일은 크롬·엣지·사파리 같은 브라우저에서 열어 주세요.</noscript>\n" +
