@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>AI그림책 프롬프트 생성기 V8.17 · 오디오 플립북</title>
+<title>AI그림책 프롬프트 생성기 V8.18 · 오디오 플립북</title>
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2NCA2NCI+PHJlY3QgeD0iMiIgeT0iMiIgd2lkdGg9IjYwIiBoZWlnaHQ9IjYwIiByeD0iMTQiIGZpbGw9IiMwRTdDNzQiLz48IS0tIO2OvOy5nCDssYUgLS0+PHBhdGggZD0iTTEyIDIwIFEyMiAxNiAzMiAyMiBMMzIgNTAgUTIyIDQ0IDEyIDQ4IFoiIGZpbGw9IiNGQkY2RUMiLz48cGF0aCBkPSJNNTIgMjAgUTQyIDE2IDMyIDIyIEwzMiA1MCBRNDIgNDQgNTIgNDggWiIgZmlsbD0iI0ZERUJEQyIvPjxwYXRoIGQ9Ik0zMiAyMiBMMzIgNTAiIHN0cm9rZT0iIzBBNUQ1NyIgc3Ryb2tlLXdpZHRoPSIyIi8+PCEtLSDquIDspIQgLS0+PHBhdGggZD0iTTE3IDI4IEwyNyAyNiBNMTcgMzQgTDI3IDMyIE0xNyA0MCBMMjcgMzgiIHN0cm9rZT0iIzBBNUQ1NyIgc3Ryb2tlLXdpZHRoPSIyIiBzdHJva2UtbGluZWNhcD0icm91bmQiIG9wYWNpdHk9Ii42Ii8+PCEtLSDrp4jrspUg67OEIC0tPjxwYXRoIGQ9Ik00MiAyNiBsMi4yIDQuNCA0LjguNy0zLjUgMy40LjggNC44LTQuMy0yLjMtNC4zIDIuMy44LTQuOC0zLjUtMy40IDQuOC0uN3oiIGZpbGw9IiNFODYzMEEiLz48Y2lyY2xlIGN4PSI0OCIgY3k9IjE0IiByPSIyLjIiIGZpbGw9IiNFODYzMEEiLz48Y2lyY2xlIGN4PSIxNCIgY3k9IjE0IiByPSIxLjYiIGZpbGw9IiNGREVCREMiLz48L3N2Zz4=">
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;900&display=swap" rel="stylesheet">
 <style>
@@ -477,6 +477,35 @@
   @media(max-width:640px){
     #panel7{padding:16px 10px;}
   }
+  /* 3단계 이미지 스타일 고르기 (V8.18) */
+  .stylebar{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;margin-top:10px;}
+  .stylenow{display:inline-flex;align-items:center;gap:8px;font-size:0.85rem;font-weight:700;color:var(--navy-dark);}
+  .stylenow img{width:44px;height:44px;object-fit:cover;border-radius:8px;border:1px solid var(--line);}
+  .stylepick{margin-top:10px;border:2px solid var(--navy);border-radius:14px;background:var(--card);padding:12px 14px;}
+  .strow{display:grid;grid-template-columns:104px 1fr;gap:8px 12px;align-items:center;padding:7px 0;border-top:1px solid var(--line);}
+  .strow:first-child{border-top:0;}
+  .stcat{font-size:0.85rem;font-weight:900;color:var(--navy);border-left:5px solid var(--navy);padding-left:8px;line-height:1.3;}
+  .stchips{display:flex;flex-wrap:wrap;gap:6px;}
+  .stchip{font-family:inherit;font-size:0.86rem;font-weight:700;color:var(--navy-dark);padding:8px 12px;border-radius:10px;border:1px solid transparent;cursor:pointer;line-height:1.2;}
+  .stchip:hover,.stchip:focus-visible{border-color:var(--navy);outline:none;}
+  .stchip.on{background:var(--navy) !important;color:#fff;border-color:var(--navy);}
+  .strow.c0 .stchip{background:var(--mint-soft);}      .strow.c0 .stcat{border-color:var(--mint);}
+  .strow.c1 .stchip{background:var(--peach-soft);}     .strow.c1 .stcat{border-color:var(--peach);}
+  .strow.c2 .stchip{background:var(--butter-soft);}    .strow.c2 .stcat{border-color:var(--butter);}
+  .strow.c3 .stchip{background:var(--lavender-soft);}  .strow.c3 .stcat{border-color:var(--lavender);}
+  .strow.c4 .stchip{background:var(--navy-soft);}      .strow.c4 .stcat{border-color:var(--navy);}
+  .strow.c5 .stchip{background:var(--mint-soft);}      .strow.c5 .stcat{border-color:var(--mint);}
+  /* 칩에 커서를 대면 뜨는 큰 예시 그림 */
+  .stylepop{position:fixed;z-index:9000;width:480px;background:#fff;border:2px solid var(--navy);border-radius:16px;padding:10px;box-shadow:0 14px 34px rgba(21,28,51,0.28);pointer-events:none;}
+  .stylepop img,.stylepop .stnoimg{width:100%;aspect-ratio:1/1;object-fit:cover;border-radius:10px;display:block;}
+  .stylepop .stnoimg,.stylenow .stnoimg{background:var(--navy-soft);color:var(--muted);font-size:0.8rem;font-weight:700;display:flex;align-items:center;justify-content:center;text-align:center;}
+  .stylepop b{display:block;margin-top:10px;font-size:1.15rem;color:var(--navy);}
+  @media(max-width:640px){
+    .strow{grid-template-columns:1fr;gap:6px;}
+    .stylenow{flex-direction:column;align-items:flex-start;}
+    .stylenow img{width:160px;height:160px;border-radius:12px;}
+  }
+  @media(hover:none){ .stylepop{display:none !important;} }   /* 손가락으로 누르는 기기: 누르면 고른 스타일 그림이 버튼 옆에 크게 보인다 */
 </style>
 </head>
 <body>
@@ -485,12 +514,12 @@
   <header class="app-head">
     <div class="headtop">
       <div class="headtitle">
-        <h1>AI그림책 프롬프트 생성기 <span class="verline"><span class="dia" aria-hidden="true"><i></i><i></i><i></i><i></i></span><span class="ver">V8.17 · 오디오 플립북</span></span></h1>
+        <h1>AI그림책 프롬프트 생성기 <span class="verline"><span class="dia" aria-hidden="true"><i></i><i></i><i></i><i></i></span><span class="ver">V8.18 · 오디오 플립북</span></span></h1>
       </div>
       <div class="credit">
         <div class="credittext">
           made by <b>이경하</b>
-          <span class="claude">Claude 수정 · 2026.12.11</span>
+          <span class="claude">Claude 수정 · 2027.01.01</span>
         </div>
         <img class="brandlogo" alt="이경하 로고" width="36" height="36" src="data:image/png;base64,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">
       </div>
@@ -633,7 +662,13 @@
         <input type="number" id="s2h" min="1" placeholder="예: 210">
       </div>
     </div>
-    <div class="field">
+    <!-- 이미지 스타일 고르기 (V8.18): 칩에 커서를 대면 예시 그림이 크게 보이고, 누르면 위 '원하는 이미지 스타일' 칸에 들어간다 -->
+    <div class="stylebar">
+      <button class="btn ghost small" id="btnStylePick" type="button" aria-expanded="false" aria-controls="stylePick">스타일 고르기 (30가지)</button>
+      <span class="stylenow" id="styleNow"></span>
+    </div>
+    <div class="stylepick" id="stylePick" hidden></div>
+    <div class="field" style="margin-top:14px;">
       <label for="s2faces">캐릭터 시트 표정 <span class="hint">쉼표로 구분 · 비우면 기본값 사용 · 캐릭터는 앞·옆·뒤 전신 + 이 표정들이 한 장에 담긴 시트로 생성됩니다</span></label>
       <input type="text" id="s2faces" placeholder="기본값: 기쁨, 슬픔, 놀람, 화남">
     </div>
@@ -826,7 +861,7 @@
 /* ---------- 상태 저장 ---------- */
 var LS_KEY = "storybookAssetPromptApp_v1";          /* V7부터 별도 저장 공간 (예전 앱과 섞이지 않게) */
 var LS_API_KEY = "storybookPromptApp_apiKey";        /* API 키는 예전 앱과 공유 (사용자 동의 시에만 저장) */
-var APP_VERSION = "V8.17 오디오 플립북 · Claude 수정 2026.12.11";
+var APP_VERSION = "V8.18 오디오 플립북 · Claude 수정 2027.01.01";
 var LAST_STEP = 7;
 /* 단계 번호 → 패널·결과칸. V8.1에서 2단계(원고)·3단계(에셋) 순서를 바꿨지만,
    입력칸 id(s2*=에셋, s3*=원고)는 저장 파일 호환을 위해 그대로 둔다 */
@@ -876,8 +911,81 @@ function saveState(){
   try{ localStorage.setItem(LS_KEY, JSON.stringify(state)); }catch(e){}
 }
 
+/* ---- 3단계 이미지 스타일 고르기 (V8.18, 2027-01-01) — 「AI 그림책 교실」에 만든 것을 그대로 가져왔다 ----
+   [분류, [[id, 이름, 화풍 설명(영어 — 그림 AI가 잘 알아듣는 말)], …]] · 예시 그림은 styles/<id>.jpg (같은 장면을 스타일만 바꿔 그린 것)
+   고르면 '원하는 이미지 스타일' 칸에 "이름 스타일, 화풍 설명"이 들어간다. 칸은 그 뒤에도 직접 고칠 수 있다. */
+var STYLE_LIST = [["그림 재료", [["watercolor", "수채화", "soft watercolor illustration, gentle color washes, visible paper texture"], ["colorpencil", "색연필", "colored pencil drawing, visible pencil strokes, soft hatching, warm paper"], ["crayon", "크레파스", "wax crayon drawing, thick waxy strokes, bold childlike colors, rough texture"], ["pastel", "파스텔", "soft chalk pastel illustration, powdery blended colors, dreamy gentle light"], ["oil", "유화", "oil painting, thick visible brush strokes, rich colors, canvas texture"], ["ink", "수묵화", "East Asian ink wash painting, black ink brush strokes, soft gray washes, rice paper, lots of empty space"]]], ["일러스트", [["flat", "플랫 일러스트", "flat vector illustration, simple geometric shapes, solid colors, no outlines, clean"], ["lineart", "펜 선화", "black ink line art, fine pen outlines, minimal color accents, white background"], ["doodle", "손그림 낙서", "hand-drawn doodle style, wobbly marker lines, playful childlike sketch, simple colors"], ["classic", "옛 동화책 삽화", "classic vintage storybook illustration, fine ink lines with muted watercolor, nostalgic"], ["comic", "만화·웹툰", "cartoon comic style, bold clean outlines, flat cel shading, expressive faces"], ["anime", "애니메이션풍", "hand-painted animation film style, soft painted backgrounds, warm light, gentle colors"]]], ["공예·종이", [["papercut", "색종이 오려 붙이기", "paper cutout collage, layered colored paper shapes, soft drop shadows, handmade"], ["origami", "종이접기", "origami paper craft style, folded paper figures, crisp creases, paper texture"], ["collage", "콜라주", "mixed media collage, torn paper pieces, patterned scraps, scrapbook texture"], ["felt", "펠트·자수", "felt craft style, soft wool felt shapes, embroidery stitches, handmade textile"], ["clay", "클레이(점토)", "clay stop-motion style, handmade plasticine figures, fingerprint texture, soft studio light"], ["print", "판화", "woodcut linocut print style, bold carved lines, limited colors, ink texture"]]], ["입체", [["3d", "3D 캐릭터", "3D animated movie style, cute rounded characters, soft global lighting, detailed textures"], ["miniature", "미니어처", "miniature diorama, tiny handmade model world, tilt-shift shallow depth of field"], ["isometric", "아이소메트릭", "isometric 3D illustration, cute small scene viewed from above at an angle, clean soft colors"], ["lowpoly", "로우폴리", "low poly 3D style, faceted geometric shapes, flat shaded polygons"], ["blocks", "블록 장난감", "toy building bricks style, everything built from plastic blocks, glossy, studio light"]]], ["디지털·레트로", [["pixel", "픽셀 아트", "pixel art, 16-bit retro game style, crisp square pixels, limited palette"], ["popart", "팝아트", "pop art style, bold black outlines, halftone dots, bright primary colors"], ["retro", "레트로 포스터", "retro mid-century poster illustration, limited muted palette, grainy print texture"]]], ["전통·특별", [["minhwa", "한국 민화", "Korean folk painting minhwa style, flat bright traditional colors, decorative outlines, hanji paper"], ["stainedglass", "스테인드글라스", "stained glass window style, bold black lead lines, glowing jewel colors"], ["chalk", "칠판 분필 그림", "chalk drawing on a dark green blackboard, dusty chalk lines, soft smudges"], ["silhouette", "그림자(실루엣) 그림", "paper silhouette shadow art, black cut-paper silhouettes against a glowing colorful backdrop"]]]];
+function styleAll(){ var a = []; STYLE_LIST.forEach(function(c){ c[1].forEach(function(x){ a.push({ id: x[0], ko: x[1], en: x[2] }); }); }); return a; }
+function styleImg(id){ return "styles/" + id + ".jpg"; }
+function styleChosen(){   /* 지금 칸에 들어 있는 스타일 (직접 고친 글이면 없음) */
+  var v = document.getElementById("s2style").value;
+  return styleAll().filter(function(x){ return v.indexOf(x.en) >= 0; })[0] || null;
+}
+function stylePicNode(x){   /* 예시 그림. 아직 파일이 없으면 이름만 적은 칸 */
+  var im = document.createElement("img"); im.alt = x.ko + " 예시 그림"; im.src = styleImg(x.id);
+  im.onerror = function(){ var d = document.createElement("div"); d.className = "stnoimg"; d.textContent = "예시 그림 준비 중"; if(im.parentNode) im.parentNode.replaceChild(d, im); };
+  return im;
+}
+var stylePopEl = null;
+function stylePopHide(){ if(stylePopEl){ stylePopEl.remove(); stylePopEl = null; } }
+function stylePopShow(x, chip){
+  stylePopHide();
+  var pop = document.createElement("div"); pop.className = "stylepop";
+  pop.appendChild(stylePicNode(x));
+  var b = document.createElement("b"); b.textContent = x.ko; pop.appendChild(b);
+  document.body.appendChild(pop);
+  /* 크게 보여 준다(선생님 요청 "작아.. 더 크게"): 480px, 화면이 작으면 화면에 들어가는 만큼 */
+  var r = chip.getBoundingClientRect(), gap = 8;
+  var W = Math.max(240, Math.min(480, window.innerWidth - 24, window.innerHeight - 90)), H = W + 64;
+  pop.style.width = W + "px";
+  var left = Math.min(Math.max(8, r.left), window.innerWidth - W - 8);
+  var top = (r.bottom + gap + H <= window.innerHeight) ? r.bottom + gap            /* 칩 아래 */
+          : (r.top - gap - H >= 8) ? r.top - gap - H                               /* 자리가 없으면 칩 위 */
+          : Math.max(8, window.innerHeight - H - 8);                               /* 그래도 없으면 화면 안에 들어오게 */
+  pop.style.left = left + "px"; pop.style.top = top + "px";
+  stylePopEl = pop;
+}
+function styleRender(){
+  var box = document.getElementById("stylePick"), now = document.getElementById("styleNow"), cur = styleChosen();
+  now.innerHTML = "";
+  if(cur){ now.appendChild(stylePicNode(cur)); now.appendChild(document.createTextNode("고른 스타일: " + cur.ko)); }
+  if(box.hidden) return;
+  box.innerHTML = "";
+  STYLE_LIST.forEach(function(c, i){
+    var row = document.createElement("div"); row.className = "strow c" + i;
+    var cat = document.createElement("div"); cat.className = "stcat"; cat.textContent = c[0]; row.appendChild(cat);
+    var chips = document.createElement("div"); chips.className = "stchips";
+    c[1].forEach(function(a){
+      var x = { id: a[0], ko: a[1], en: a[2] };
+      var b = document.createElement("button"); b.type = "button"; b.className = "stchip" + (cur && cur.id === x.id ? " on" : ""); b.textContent = x.ko;
+      b.setAttribute("aria-pressed", cur && cur.id === x.id ? "true" : "false");
+      b.addEventListener("mouseenter", function(){ stylePopShow(x, b); });
+      b.addEventListener("focus", function(){ stylePopShow(x, b); });
+      b.addEventListener("mouseleave", stylePopHide);
+      b.addEventListener("blur", stylePopHide);
+      b.addEventListener("click", function(){
+        var el = document.getElementById("s2style");
+        el.value = x.ko + " 스타일, " + x.en;
+        el.dispatchEvent(new Event("input", { bubbles: true }));   /* 자동 저장 + 4단계 카드 갱신 */
+        stylePopHide(); styleRender();
+      });
+      chips.appendChild(b);
+    });
+    row.appendChild(chips); box.appendChild(row);
+  });
+}
+document.getElementById("btnStylePick").addEventListener("click", function(){
+  var box = document.getElementById("stylePick");
+  box.hidden = !box.hidden; this.setAttribute("aria-expanded", box.hidden ? "false" : "true");
+  this.textContent = box.hidden ? "스타일 고르기 (30가지)" : "스타일 고르기 닫기";
+  stylePopHide(); styleRender();
+});
+document.getElementById("s2style").addEventListener("input", function(){ styleRender(); });
+window.addEventListener("scroll", stylePopHide, true);
+
 /* ---------- 단계 이동 ---------- */
 function showStep(n){
+  stylePopHide(); if(n === 3) setTimeout(styleRender, 0);   /* 3단계에 들어오면 '고른 스타일' 표시를 맞춘다 (V8.18) */
   if(state.step === 7 && n !== 7) stopBookAudio();
   state.step = n;
   for(var i=1;i<=LAST_STEP;i++){
